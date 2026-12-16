@@ -15,44 +15,57 @@
   [hidden]{display:none!important}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,system-ui,Arial,sans-serif;
-    background:radial-gradient(ellipse 90% 45% at 50% -8%,#1a6a47 0%,transparent 62%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(200,16,46,.28),transparent 60%),linear-gradient(170deg,#08261c,#04100c);
+    background:radial-gradient(ellipse 90% 45% at 50% -8%,#1a6a47 0%,transparent 62%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(200,16,46,.3),transparent 60%),linear-gradient(170deg,#08261c,#04100c) fixed;
     padding-bottom:env(safe-area-inset-bottom)}
   #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
   .lights{height:44px;overflow:hidden;pointer-events:none;position:relative;z-index:2}
   .lights svg{display:block}
   .lights .b{animation:tw 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px currentColor)}
   @keyframes tw{from{opacity:.35}to{opacity:1}}
-  main{position:relative;z-index:2;width:min(560px,100% - 32px);margin:0 auto;padding:6px 0 40px;text-align:center}
+  main{position:relative;z-index:2;width:min(560px,100% - 28px);margin:0 auto;padding:6px 0 40px;text-align:center}
   .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 2px;font:900 30px/1 "Barlow Condensed",Impact,sans-serif;letter-spacing:3px}
   .brand i{font-style:normal;color:var(--gold);font-size:22px;border-left:1px solid var(--line);padding-left:12px;letter-spacing:2px}
-  .shop{display:inline-block;margin:10px 0 0;padding:5px 14px;border:1px solid rgba(255,213,74,.45);border-radius:999px;background:rgba(255,213,74,.1);color:var(--gold);font-weight:700;font-size:13px}
-  h1{margin:14px 0 6px;font:900 clamp(40px,12vw,62px)/.95 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase}
-  h1 em{color:var(--red2);font-style:normal}
-  .lead{margin:0 auto 18px;max-width:420px;color:var(--muted)}
-  .card{position:relative;padding:24px 20px 22px;border:1px solid var(--line);border-radius:22px;background:rgba(10,36,27,.82);backdrop-filter:blur(6px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  h1{margin:12px 0 6px;font:900 clamp(38px,11vw,58px)/.95 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;text-shadow:0 4px 22px rgba(0,0,0,.45)}
+  .lead{margin:0 auto 16px;max-width:430px;color:var(--muted)}
+  .card{position:relative;padding:24px 18px 22px;border:1px solid var(--line);border-radius:22px;background:rgba(10,36,27,.84);backdrop-filter:blur(6px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
   .card::after{content:"";position:absolute;left:0;right:0;top:0;height:13px;pointer-events:none;background:radial-gradient(circle at 11px 0,#f6fcff 10px,transparent 11px) 0 0/22px 13px repeat-x;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
   form{display:grid;gap:12px;text-align:left;margin-top:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:380px){.two{grid-template-columns:1fr}}
   label{display:grid;gap:6px;font-weight:700;font-size:14px;color:#e2efe8}
   input{width:100%;min-height:52px;padding:12px 14px;color:#fff;background:#06160f;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;font:inherit;font-size:17px}
   input:focus{outline:3px solid rgba(66,213,255,.55);border-color:var(--blue)}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;padding:12px 18px;border:0;border-radius:14px;color:#fff;font:900 22px "Barlow Condensed",Impact,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;background:linear-gradient(135deg,#d4202f,#ff4d5e);box-shadow:0 12px 28px rgba(200,16,46,.45)}
   .btn:active{transform:translateY(1px)}
-  .btn[disabled]{opacity:.6;cursor:wait}
+  .btn[disabled]{opacity:.65;cursor:wait}
   .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.3);box-shadow:none;min-height:48px;font-size:18px}
   .err{min-height:22px;margin:0;color:#ff9b9b;font-weight:600;font-size:14px;text-align:center}
   .note{margin:6px 0 0;color:var(--muted);font-size:13px;text-align:center}
-  /* Roue */
-  .stage{position:relative;width:min(420px,86vw);aspect-ratio:1;margin:22px auto 16px}
-  #wheel{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 12px 26px rgba(0,0,0,.6));will-change:transform}
-  .pointer{position:absolute;z-index:5;top:-20px;left:50%;width:44px;height:56px;margin-left:-22px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
-  .hub{position:absolute;z-index:4;top:50%;left:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#ff7a88,#c8102e 55%,#7d0f1c);border:4px solid #fff3b0;box-shadow:0 0 0 5px #0e7c4a,0 8px 18px rgba(0,0,0,.5);font:900 17px "Barlow Condensed",sans-serif;letter-spacing:1px}
-  .hint{margin:0 0 14px;color:var(--gold);font-weight:700}
-  /* Résultat */
+
+  /* ====== LA ROUE ====== */
+  .pips{display:flex;justify-content:center;align-items:center;gap:9px;margin:4px 0 2px}
+  .pip{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#ffd54a 55%,#c8921a);box-shadow:0 0 10px rgba(255,213,74,.75);transition:all .4s}
+  .pip.used{background:#2a3a33;box-shadow:none;transform:scale(.8)}
+  .hint{margin:6px 0 0;color:var(--gold);font-weight:800}
+  .stage{position:relative;width:min(440px,90vw);aspect-ratio:1;margin:26px auto 18px}
+  .stage::before{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(circle,rgba(255,213,74,.34),rgba(255,77,94,.14) 48%,transparent 70%);animation:halo 3.2s ease-in-out infinite alternate}
+  @keyframes halo{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+  #disc{will-change:transform;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+  #ring{pointer-events:none}
+  .pointer{position:absolute;z-index:6;top:-26px;left:50%;width:54px;height:70px;margin-left:-27px;transform-origin:50% 22%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+  .hub{position:absolute;z-index:5;top:50%;left:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;text-align:center;
+    background:radial-gradient(circle at 34% 26%,#fff6c8 0,#ffd54a 30%,#d9a21a 62%,#8a5a07 100%);border:3px solid #fff3b0;
+    box-shadow:0 0 0 6px #7d0f1c,0 0 0 9px #ffd54a,0 10px 22px rgba(0,0,0,.6),inset 0 -6px 10px rgba(120,70,0,.45);color:#5a0b16;font:900 clamp(9px,3vw,15px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:.5px;overflow:hidden}
+  .hub span{padding:0 2px;word-break:normal;overflow-wrap:normal}
+
+  /* ====== RÉSULTAT ====== */
   .result{padding:28px 18px 24px}
   .emoji{font-size:64px;line-height:1;margin-bottom:6px}
   .result h2{margin:0 0 6px;font:900 40px/1 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase}
   .win h2{color:var(--gold)}
   .gadget{margin:0 0 14px;font-size:20px;font-weight:800}
+  .sub{margin:0 0 16px;color:var(--muted)}
   .codebox{margin:12px 0;padding:14px;border:2px dashed var(--gold);border-radius:16px;background:rgba(255,213,74,.08);position:relative;overflow:hidden}
   .codebox small{display:block;color:var(--muted);letter-spacing:2px;font-size:12px;font-weight:700}
   .codebox b{display:block;font:900 40px/1.15 "Barlow Condensed",sans-serif;letter-spacing:4px;color:var(--gold)}
@@ -61,6 +74,7 @@
   .steps{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);text-align:left;font-size:15px}
   .steps b{color:var(--gold)}
   .meta{margin:8px 0 0;color:var(--muted);font-size:13px}
+  .stack{display:grid;gap:10px;margin-top:14px}
   canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
   footer{margin-top:22px;color:var(--muted);font-size:13px}
 </style>
@@ -75,28 +89,36 @@
   <h1 id="title">Tente ta chance</h1>
   <p class="lead" id="intro">Tourne la roue : si elle s'arrête sur GAGNÉ, tu repars avec un cadeau !</p>
 
-  <!-- 1. Inscription -->
+  <!-- 1. Identité : prénom + nom, rien d'autre -->
   <section class="card" id="stepForm">
     <form id="form" novalidate>
-      <label>Ton nom<input id="nameInput" type="text" autocomplete="name" maxlength="60" placeholder="Ex. : Jean Mba"></label>
-      <label>Ton numéro WhatsApp<input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="07 00 00 00"></label>
+      <div class="two">
+        <label>Prénom<input id="firstInput" type="text" autocomplete="given-name" maxlength="40" placeholder="Jean"></label>
+        <label>Nom<input id="lastInput" type="text" autocomplete="family-name" maxlength="40" placeholder="Mba"></label>
+      </div>
       <p class="err" id="formErr" role="alert"></p>
-      <button class="btn" type="submit">🎄 Voir la roue</button>
+      <button class="btn" id="formBtn" type="submit">🎄 Voir la roue</button>
     </form>
-    <p class="note">1 seul tour par personne.</p>
+    <p class="note" id="rule">Tu as plusieurs essais tant que tu n'as pas gagné.</p>
   </section>
 
   <!-- 2. Roue -->
   <section class="card" id="stepWheel" hidden>
-    <p class="hint">Bonne chance, <span id="who"></span> !</p>
-    <div class="stage">
-      <svg class="pointer" viewBox="0 0 44 56" aria-hidden="true"><path d="M22 54 L3 14 A22 22 0 1 1 41 14 Z" fill="#ffd54a" stroke="#fff3b0" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="19" r="7" fill="#c8102e"/></svg>
-      <canvas id="wheel" width="800" height="800" aria-label="Roue des cadeaux"></canvas>
-      <div class="hub" aria-hidden="true">TECNO</div>
+    <div class="pips" id="pips" aria-label="Essais restants"></div>
+    <p class="hint" id="hint"></p>
+    <div class="stage" id="stage">
+      <canvas id="disc" width="900" height="900" aria-label="Roue des cadeaux"></canvas>
+      <canvas id="ring" width="900" height="900" aria-hidden="true"></canvas>
+      <svg class="pointer" id="pointer" viewBox="0 0 54 70" aria-hidden="true">
+        <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd54a"/><stop offset="1" stop-color="#c8921a"/></linearGradient></defs>
+        <path d="M27 68 L5 26 A25 25 0 1 1 49 26 Z" fill="url(#pg)" stroke="#fff6cf" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="27" cy="25" r="9.5" fill="#c8102e" stroke="#7d0f1c" stroke-width="2"/><circle cx="24" cy="22" r="3" fill="rgba(255,255,255,.7)"/>
+      </svg>
+      <div class="hub" aria-hidden="true"><span id="hubText">TECNO</span></div>
     </div>
     <button class="btn" id="spin" type="button">🎁 Lancer la roue</button>
     <p class="err" id="spinErr" role="alert"></p>
-    <p class="note">Un seul tour : ne ferme pas la page avant la fin.</p>
+    <p class="note">Ne ferme pas la page pendant que la roue tourne.</p>
   </section>
 
   <!-- 3. Résultat -->
@@ -104,10 +126,14 @@
     <div class="emoji" id="rEmoji"></div>
     <h2 id="rTitle"></h2>
     <p class="gadget" id="rText"></p>
+    <p class="sub" id="rSub"></p>
     <div class="codebox" id="rCodeBox" hidden><small>TON CODE CADEAU</small><b id="rCode"></b></div>
     <div class="steps" id="rSteps" hidden>👉 <b id="pickup"></b></div>
     <p class="meta" id="rMeta"></p>
-    <button class="btn ghost" id="again" type="button" style="margin-top:14px">👤 Nouveau client</button>
+    <div class="stack">
+      <button class="btn" id="retry" type="button" hidden>🎡 Réessayer</button>
+      <button class="btn ghost" id="again" type="button">👤 Nouveau client</button>
+    </div>
   </section>
 
   <footer>🎄 Merci et bonne chance ! 🎁</footer>
@@ -115,79 +141,139 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const KEY = "roue-cadeaux-v1";
-let player = { name: "", phone: "" }, prize = "Un cadeau";
+const KEY = "roue-cadeaux-v2";
+let player = { first: "", last: "" }, prize = "Un cadeau", MAX = 5, left = 5, brand = "TECNO";
 
-/* ---------- Roue : 10 cases, 2 « GAGNÉ » (= 20 % de cases ; le vrai tirage est fait par le serveur) ---------- */
+/* ================== LA ROUE ================== */
+// 10 cases : 2 « GAGNÉ » (cases dorées) + 8 « PERDU ». Le vrai tirage est fait par le serveur.
 const WIN_AT = [2, 7];
-const SECTORS = Array.from({ length: 10 }, (_, i) => WIN_AT.includes(i)
-  ? { win: true,  label: "GAGNÉ", icon: "🎁", bg: "#ffd54a", fg: "#4a0912" }
-  : { win: false, label: "PERDU", icon: "❄",  bg: i % 2 === 0 ? "#c8102e" : "#0e7c4a", fg: "#ffffff" });
-const STEP = 360 / SECTORS.length;
+const N = 10, STEP = 360 / N, RAD = Math.PI / 180;
+const LOSE_ICONS = ["❄️", "⭐", "🔔", "🎄"];
+const PALETTE = [["#ff5a6e", "#c8102e", "#7d0f1c"], ["#26b36f", "#0e7c4a", "#06452a"]];   // rouge / vert (centre → bord)
+const SECTORS = Array.from({ length: N }, (_, i) => WIN_AT.includes(i)
+  ? { win: true, label: "GAGNÉ", icon: "🎁", pal: ["#fff6c4", "#ffd54a", "#d99a12"], fg: "#5a0b16" }
+  : { win: false, label: "PERDU", icon: LOSE_ICONS[i % LOSE_ICONS.length], pal: PALETTE[i % 2], fg: "#ffffff" });
 
-function drawWheel() {
-  const cv = $("wheel"), g = cv.getContext("2d"), W = cv.width, c = W / 2, R = c - 8, PI2 = Math.PI * 2;
+function drawDisc() {
+  const cv = $("disc"), g = cv.getContext("2d"), W = cv.width, c = W / 2, R = c - 62, PI2 = Math.PI * 2;
   g.clearRect(0, 0, W, W);
-  // anneau doré + bande sombre
-  g.beginPath(); g.arc(c, c, R, 0, PI2); g.fillStyle = "#ffd54a"; g.fill();
-  g.beginPath(); g.arc(c, c, R - 14, 0, PI2); g.fillStyle = "#4a0912"; g.fill();
-  const r = R - 44;
   SECTORS.forEach((s, i) => {
-    const a0 = -Math.PI / 2 + i * STEP * Math.PI / 180, a1 = a0 + STEP * Math.PI / 180;
-    g.beginPath(); g.moveTo(c, c); g.arc(c, c, r, a0, a1); g.closePath(); g.fillStyle = s.bg; g.fill();
-    g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.55)"; g.stroke();
-    g.save(); g.translate(c, c); g.rotate(a0 + (a1 - a0) / 2);
-    g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = s.fg;
-    let fs = s.win ? 52 : 44;
-    do { g.font = (s.win ? "900 " : "800 ") + fs + "px 'Barlow Condensed', Impact, Arial, sans-serif"; fs -= 2; }
-    while (g.measureText(s.label).width > (r - 26) - 160 && fs > 24);   // le texte ne touche jamais l'icône
-    g.fillText(s.label, r - 26, 6);
-    g.font = "36px sans-serif"; g.textAlign = "center"; g.fillText(s.icon, 124, 6);
+    const a0 = (-90 + i * STEP) * RAD, a1 = a0 + STEP * RAD;
+    const gr = g.createRadialGradient(c, c, R * 0.12, c, c, R);
+    gr.addColorStop(0, s.pal[0]); gr.addColorStop(0.55, s.pal[1]); gr.addColorStop(1, s.pal[2]);
+    g.beginPath(); g.moveTo(c, c); g.arc(c, c, R, a0, a1); g.closePath(); g.fillStyle = gr; g.fill();
+    // fines rayures de lumière dans chaque case
+    g.save(); g.beginPath(); g.moveTo(c, c); g.arc(c, c, R, a0, a1); g.closePath(); g.clip();
+    g.strokeStyle = "rgba(255,255,255,.10)"; g.lineWidth = 2;
+    for (let k = 1; k < 4; k++) { const a = a0 + (a1 - a0) * k / 4; g.beginPath(); g.moveTo(c + Math.cos(a) * R * 0.2, c + Math.sin(a) * R * 0.2); g.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); g.stroke(); }
     g.restore();
   });
-  // ampoules sur la bande sombre
-  const cols = ["#ff4d5e", "#ffd54a", "#3ddc84", "#ffffff"];
-  for (let i = 0; i < 30; i++) {
-    const a = i / 30 * PI2, x = c + Math.cos(a) * (R - 29), y = c + Math.sin(a) * (R - 29);
-    g.beginPath(); g.arc(x, y, 7, 0, PI2); g.fillStyle = cols[i % 4]; g.shadowColor = cols[i % 4]; g.shadowBlur = 12; g.fill(); g.shadowBlur = 0;
-  }
-  // clous dorés aux séparations
-  for (let i = 0; i < SECTORS.length; i++) {
-    const a = -Math.PI / 2 + i * STEP * Math.PI / 180, x = c + Math.cos(a) * r, y = c + Math.sin(a) * r;
-    g.beginPath(); g.arc(x, y, 8, 0, PI2); g.fillStyle = "#ffd54a"; g.fill();
-  }
+  // séparations blanches + clous dorés
+  SECTORS.forEach((s, i) => {
+    const a = (-90 + i * STEP) * RAD, x = c + Math.cos(a) * R, y = c + Math.sin(a) * R;
+    g.beginPath(); g.moveTo(c, c); g.lineTo(x, y); g.lineWidth = 5; g.strokeStyle = "rgba(255,255,255,.75)"; g.stroke();
+    const sg = g.createRadialGradient(x - 3, y - 3, 1, x, y, 13); sg.addColorStop(0, "#fff"); sg.addColorStop(.5, "#ffd54a"); sg.addColorStop(1, "#a8720c");
+    g.beginPath(); g.arc(x, y, 12, 0, PI2); g.fillStyle = sg; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0;
+  });
+  // textes et icônes (lus du centre vers le bord)
+  SECTORS.forEach((s, i) => {
+    g.save(); g.translate(c, c); g.rotate((-90 + (i + 0.5) * STEP) * RAD);
+    g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 8; g.shadowOffsetY = 3;
+    g.textAlign = "center"; g.font = (s.win ? 84 : 66) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+    g.fillStyle = "#fff"; g.fillText(s.icon, R * 0.865, 4);
+    g.shadowColor = s.win ? "rgba(255,255,255,.55)" : "rgba(0,0,0,.55)"; g.shadowBlur = s.win ? 4 : 8; g.shadowOffsetY = s.win ? 1 : 3;
+    g.textAlign = "right"; g.fillStyle = s.fg;
+    let fs = s.win ? 66 : 52;
+    do { g.font = "900 " + fs + "px 'Barlow Condensed', Impact, Arial, sans-serif"; fs -= 2; } while (g.measureText(s.label).width > R * 0.44 && fs > 26);
+    g.fillText(s.label, R * 0.72, 6);
+    g.restore();
+  });
 }
 
-/* ---------- Moteur de rotation : la roue tourne dès le clic, puis atterrit quand le serveur répond ---------- */
-let rot = 0, phase = "idle", anim = null, last = 0, busy = false;
-const wheelEl = () => $("wheel");
+/* Anneau fixe : bord doré en relief + ampoules qui clignotent + reflet de verre */
+let bulbPhase = 0, rimCache = null;
+function buildRim() {
+  const W = 900, c = W / 2, R = c - 8, PI2 = Math.PI * 2, o = document.createElement("canvas"); o.width = o.height = W;
+  const g = o.getContext("2d");
+  const rim = g.createRadialGradient(c, c, R * 0.84, c, c, R);
+  rim.addColorStop(0, "#8a5a07"); rim.addColorStop(.18, "#ffe27a"); rim.addColorStop(.5, "#d99a12"); rim.addColorStop(.8, "#fff1a8"); rim.addColorStop(1, "#9a6608");
+  g.beginPath(); g.arc(c, c, R, 0, PI2); g.arc(c, c, R - 54, 0, PI2, true); g.fillStyle = rim; g.fill();
+  g.beginPath(); g.arc(c, c, R - 15, 0, PI2); g.arc(c, c, R - 40, 0, PI2, true); g.fillStyle = "#4a0912"; g.fill();   // gorge sombre pour les ampoules
+  g.beginPath(); g.arc(c, c, R - 54, 0, PI2); g.lineWidth = 5; g.strokeStyle = "rgba(0,0,0,.4)"; g.stroke();
+  // petites feuilles de houx sur le bord extérieur
+  for (let i = 0; i < 6; i++) {
+    const a = (i * 60 + 30) * RAD; g.save(); g.translate(c + Math.cos(a) * (R + 2), c + Math.sin(a) * (R + 2)); g.rotate(a);
+    g.fillStyle = "#14a05b"; [-.5, .5].forEach(k => { g.save(); g.rotate(k); g.beginPath(); g.ellipse(14, 0, 24, 9, 0, 0, PI2); g.fill(); g.restore(); });
+    g.fillStyle = "#e0243a"; g.beginPath(); g.arc(4, 0, 8, 0, PI2); g.fill(); g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(1, -3, 2.4, 0, PI2); g.fill(); g.restore();
+  }
+  rimCache = o;
+}
+function drawRing() {
+  const cv = $("ring"), g = cv.getContext("2d"), W = cv.width, c = W / 2, R = c - 8, PI2 = Math.PI * 2;
+  if (!rimCache) buildRim();
+  g.clearRect(0, 0, W, W); g.drawImage(rimCache, 0, 0);
+  const cols = ["#ff4d5e", "#ffd54a", "#3ddc84", "#ffffff"], n = 32;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * PI2, x = c + Math.cos(a) * (R - 27.5), y = c + Math.sin(a) * (R - 27.5), on = (i + bulbPhase) % 2 === 0;
+    g.beginPath(); g.arc(x, y, on ? 8.5 : 6.5, 0, PI2); g.fillStyle = on ? cols[i % 4] : "#5a1620";
+    if (on) { g.shadowColor = cols[i % 4]; g.shadowBlur = 20; } g.fill(); g.shadowBlur = 0;
+  }
+  // reflet de verre sur le disque
+  const gl = g.createRadialGradient(c * 0.7, c * 0.5, 20, c, c, R - 54);
+  gl.addColorStop(0, "rgba(255,255,255,.26)"); gl.addColorStop(.45, "rgba(255,255,255,.06)"); gl.addColorStop(1, "rgba(0,0,0,.2)");
+  g.beginPath(); g.arc(c, c, R - 54, 0, PI2); g.fillStyle = gl; g.fill();
+}
+setInterval(() => { bulbPhase ^= 1; if (!document.hidden) drawRing(); }, 420);
+
+/* ---------- Sons (petits « clacs » + fanfare) ---------- */
+let AC = null;
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } return AC; }
+function tone(freq, dur, vol, type, when) {
+  if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (when || 0);
+  o.type = type || "sine"; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+}
+const tick = () => tone(1100, .04, .05, "triangle");
+const fanfare = () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, .09, "triangle", i * .11));
+const sad = () => [392, 330].forEach((f, i) => tone(f, .3, .07, "sine", i * .18));
+
+/* ---------- Moteur de rotation ----------
+   La roue tourne dès le clic ; quand le serveur répond elle ralentit et s'arrête exactement sur la bonne case. */
+let rot = 0, phase = "idle", anim = null, last = 0, lastTickIdx = 0, busy = false;
+function setRot(v) {
+  rot = v; $("disc").style.transform = `rotate(${v}deg)`;
+  const idx = Math.floor(v / STEP);
+  if (idx !== lastTickIdx) { lastTickIdx = idx; tick(); }
+  // la languette se plie quand une séparation passe devant
+  const ph = ((v % STEP) + STEP) % STEP, defl = ph < 7 ? (7 - ph) * 2.6 : 0;
+  $("pointer").style.transform = `rotate(${-defl}deg)`;
+}
 function frame(t) {
   const dt = Math.min(50, t - last); last = t;
-  if (phase === "wait") { rot += dt * 0.5; }
+  if (phase === "wait") setRot(rot + dt * 0.62);
   else if (phase === "land") {
     const k = Math.min(1, (t - anim.t0) / anim.ms);
-    rot = anim.from + (anim.to - anim.from) * (1 - Math.pow(1 - k, 3.2));
-    if (k >= 1) { phase = "idle"; const done = anim.done; anim = null; wheelEl().style.transform = `rotate(${rot}deg)`; done && done(); return; }
+    setRot(anim.from + (anim.to - anim.from) * (1 - Math.pow(1 - k, 3.4)));
+    if (k >= 1) { phase = "idle"; $("pointer").style.transform = ""; const d = anim.done; anim = null; d && d(); return; }
   }
-  wheelEl().style.transform = `rotate(${rot}deg)`;
   if (phase !== "idle") requestAnimationFrame(frame);
 }
-function startWait() { phase = "wait"; last = performance.now(); requestAnimationFrame(frame); }
+function startWait() { phase = "wait"; last = performance.now(); lastTickIdx = Math.floor(rot / STEP); requestAnimationFrame(frame); }
 function landOn(win, done) {
   const pool = SECTORS.map((s, i) => i).filter(i => SECTORS[i].win === win);
   const idx = pool[Math.floor(Math.random() * pool.length)];
   const jitter = (Math.random() - 0.5) * STEP * 0.6;
   const target = ((-(idx + 0.5) * STEP + jitter) % 360 + 360) % 360;
   const from = rot, to = from + 360 * 5 + ((target - (from % 360) + 360) % 360);
-  anim = { from, to, t0: performance.now(), ms: 5200, done };
+  anim = { from, to, t0: performance.now(), ms: 5600, done };
   phase = "land"; last = performance.now(); requestAnimationFrame(frame);
 }
 
-/* ---------- Appels serveur ---------- */
-async function api(url, opts) {
+/* ================== Serveur ================== */
+async function api(url, body) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
   try {
-    const r = await fetch(url, { headers: { "Content-Type": "application/json" }, signal: ctl.signal, ...opts });
+    const r = await fetch(url, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(d.error || "Une erreur est survenue."), { status: r.status });
     return d;
@@ -197,74 +283,88 @@ async function api(url, opts) {
     throw e;
   } finally { clearTimeout(timer); }
 }
+const who = () => ({ firstName: player.first, lastName: player.last });
 
-/* ---------- Écrans ---------- */
+/* ================== Écrans ================== */
 function show(id) { ["stepForm", "stepWheel", "stepResult"].forEach(x => { $(x).hidden = x !== id; }); window.scrollTo({ top: 0, behavior: "smooth" }); }
-const fmtDate = s => { const d = new Date(String(s).replace(" ", "T") + "Z"); return isNaN(d) ? "" : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }); };
+function drawPips() {
+  $("pips").innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="pip${i >= left ? " used" : ""}"></span>`).join("");
+  $("hint").textContent = left === MAX ? `Bonne chance, ${player.first} ! ${MAX} essais pour gagner.` : `Encore ${left} essai${left > 1 ? "s" : ""}, ${player.first} !`;
+}
+function goWheel() { drawPips(); $("spinErr").textContent = ""; busy = false; $("spin").disabled = false; $("spin").textContent = "🎁 Lancer la roue"; show("stepWheel"); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(player)); } catch (e) {} };
 
-function showResult(r) {
-  const win = !!r.won;
+function showResult(r, fresh) {
+  const win = !!r.won, out = !win && r.left <= 0;
   $("stepResult").classList.toggle("win", win);
-  $("rEmoji").textContent = win ? "🎁" : "🎄";
-  $("rTitle").textContent = win ? "Félicitations !" : "Pas de cadeau cette fois";
-  $("rText").textContent = win ? (r.prize || prize) : "Merci d\'avoir participé, et à très bientôt !";
-  $("rCodeBox").hidden = $("rSteps").hidden = !win;
-  if (win) $("rCode").textContent = r.code;
-  $("rMeta").textContent = (r.already ? "Tu as déjà joué avec ce numéro. " : "") + (r.date ? "Tour du " + fmtDate(r.date) : "");
+  $("rEmoji").textContent = win ? "🎁" : out ? "🎄" : "❄️";
+  $("rTitle").textContent = win ? "Félicitations !" : out ? "Tous tes essais sont utilisés" : "Perdu… rejoue !";
+  $("rText").textContent = win ? prize : "";
+  $("rSub").textContent = win ? "" : out ? "Merci d'avoir participé et joyeux Noël !" : `Il te reste ${r.left} essai${r.left > 1 ? "s" : ""} sur ${r.max}.`;
+  $("rCodeBox").hidden = $("rSteps").hidden = !win; if (win) $("rCode").textContent = r.code;
+  $("rMeta").textContent = win ? (fresh ? "" : "Tu as déjà gagné : voici ton code.") : "";
+  $("retry").hidden = win || out; $("retry").textContent = `🎡 Réessayer (${r.left})`;
   show("stepResult");
-  if (win && !r.already) confetti();
-  try { localStorage.setItem(KEY, JSON.stringify({ phone: player.phone, name: player.name, r })); } catch (e) {}
+  if (win && fresh) confetti();
+}
+function route(r) {   // décide quel écran montrer selon l'état renvoyé par le serveur
+  MAX = r.max; left = r.left; prize = r.prize || prize;
+  if (r.won || left <= 0) showResult(r, false); else goWheel();
 }
 
-$("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const name = $("nameInput").value.trim().replace(/\s+/g, " "), digits = $("phoneInput").value.replace(/[^\d+]/g, "");
-  if (name.length < 2) return void ($("formErr").textContent = "Entre ton nom (2 lettres minimum).");
-  if (!/^\+?\d{8,15}$/.test(digits)) return void ($("formErr").textContent = "Numéro invalide. Exemple : 07 00 00 00.");
-  $("formErr").textContent = "";
-  player = { name, phone: $("phoneInput").value };
-  $("who").textContent = name.split(" ")[0];
-  show("stepWheel");
+$("form").addEventListener("submit", async e => {
+  e.preventDefault(); audio();
+  const first = $("firstInput").value.trim().replace(/\s+/g, " "), last = $("lastInput").value.trim().replace(/\s+/g, " ");
+  if (first.length < 2) return void ($("formErr").textContent = "Entre ton prénom.");
+  if (last.length < 2) return void ($("formErr").textContent = "Entre ton nom.");
+  $("formErr").textContent = ""; $("formBtn").disabled = true;
+  player = { first, last };
+  try { route(await api("/api/status", who())); save(); }
+  catch (err) { $("formErr").textContent = err.message; }
+  $("formBtn").disabled = false;
 });
 
-$("again").addEventListener("click", () => {
-  try { localStorage.removeItem(KEY); } catch (e) {}
-  $("form").reset(); $("formErr").textContent = ""; $("spinErr").textContent = ""; busy = false;
-  $("spin").disabled = false; $("spin").textContent = "🎁 Lancer la roue"; show("stepForm");
-});
-
-$("spin").addEventListener("click", async () => {
-  if (busy) return;
+async function doSpin() {
+  if (busy) return; audio();
   busy = true; $("spinErr").textContent = ""; $("spin").disabled = true; $("spin").textContent = "La roue tourne…";
   startWait();
   try {
-    const t0 = performance.now();
-    const r = await api("/api/spin", { method: "POST", body: JSON.stringify({ name: player.name, phone: player.phone }) });
-    const wait = Math.max(0, 900 - (performance.now() - t0));        // la roue tourne au moins un petit moment
-    setTimeout(() => landOn(!!r.won, () => { setTimeout(() => showResult(r), 500); }), wait);
+    const t0 = performance.now(), r = await api("/api/spin", who());
+    if (r.refused) { phase = "idle"; $("pointer").style.transform = ""; return route(r); }
+    const wait = Math.max(0, 900 - (performance.now() - t0));
+    setTimeout(() => landOn(r.justWon, () => {
+      r.justWon ? fanfare() : sad();
+      MAX = r.max; left = r.left; drawPips();
+      setTimeout(() => showResult(r, true), 700);
+    }), wait);
     return;
   } catch (err) {
-    phase = "idle";
-    $("spinErr").textContent = err.message;
+    phase = "idle"; $("pointer").style.transform = ""; $("spinErr").textContent = err.message;
     if (err.status === 400) { $("formErr").textContent = err.message; show("stepForm"); }
   }
   busy = false; $("spin").disabled = false; $("spin").textContent = "🎁 Lancer la roue";
+}
+$("spin").addEventListener("click", doSpin);
+$("retry").addEventListener("click", goWheel);
+$("again").addEventListener("click", () => {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  $("form").reset(); $("formErr").textContent = ""; busy = false; player = { first: "", last: "" }; show("stepForm");
 });
 
-/* ---------- Confettis ---------- */
+/* ================== Confettis ================== */
 function confetti() {
   const cv = $("confetti"), g = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
   const cols = ["#ff4d5e", "#ffd54a", "#3ddc84", "#42d5ff", "#ffffff"];
-  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, w: 6 + Math.random() * 7, h: 9 + Math.random() * 9, v: 2 + Math.random() * 4, r: Math.random() * 6, s: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * 5)] }));
+  const ps = Array.from({ length: 150 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, w: 6 + Math.random() * 7, h: 9 + Math.random() * 9, v: 2 + Math.random() * 4, r: Math.random() * 6, s: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * 5)] }));
   const t0 = performance.now();
-  (function tick(t) {
+  (function tk(t) {
     g.clearRect(0, 0, cv.width, cv.height);
     ps.forEach(p => { p.y += p.v; p.r += p.s; p.x += Math.sin(p.r) * 1.2; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); });
-    if (t - t0 < 5200) requestAnimationFrame(tick); else g.clearRect(0, 0, cv.width, cv.height);
+    if (t - t0 < 5200) requestAnimationFrame(tk); else g.clearRect(0, 0, cv.width, cv.height);
   })(t0);
 }
 
-/* ---------- Déco : guirlande + neige ---------- */
+/* ================== Déco : guirlande + neige ================== */
 function buildGarland() {
   const bar = $("lights"), W = Math.max(320, innerWidth), n = Math.max(4, Math.round(W / 96)), s = W / n, cols = ["#ff4d5e", "#ffd54a", "#3ddc84", "#42d5ff", "#ffffff"];
   let d = "", b = "", k = 0;
@@ -284,22 +384,23 @@ buildGarland(); let gt; addEventListener("resize", () => { clearTimeout(gt); gt 
   const mk = i => ({ x: Math.random() * w, y: i ? Math.random() * h : -10, r: 1 + Math.random() * 2.2, v: .35 + Math.random() * .9, d: Math.random() * 6.28 });
   const size = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; const n = Math.min(55, Math.round(w / 16)); while (f.length < n) f.push(mk(1)); f.length = n; };
   size(); addEventListener("resize", size);
-  (function tick() { g.clearRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.6)";
+  (function tk() { g.clearRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.6)";
     f.forEach(p => { p.y += p.v; p.d += .015; p.x += Math.sin(p.d) * .5; if (p.y > h + 10) Object.assign(p, mk(0)); g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill(); });
-    requestAnimationFrame(tick); })();
+    requestAnimationFrame(tk); })();
 })();
 
-/* ---------- Démarrage ---------- */
-drawWheel();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+/* ================== Démarrage ================== */
+drawDisc(); drawRing();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawDisc);
 api("/api/info").then(d => {
-  prize = d.prize || prize;
+  prize = d.prize || prize; MAX = d.maxAttempts || MAX; brand = d.brand;
   $("brand").textContent = d.brand; $("tagline").textContent = d.tagline; $("title").textContent = d.title;
-  $("intro").textContent = d.intro; $("pickup").textContent = d.pickup; document.title = d.brand + " — " + d.title;
+  $("intro").textContent = d.intro; $("pickup").textContent = d.pickup; $("hubText").textContent = d.brand; document.title = d.brand + " — " + d.title;
+  $("rule").textContent = `${MAX} essai${MAX > 1 ? "s" : ""} maximum par personne, tant que tu n'as pas gagné.`;
 }).catch(() => {});
-try {   // si le client rouvre la page après son tour, on lui réaffiche son résultat
-  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (saved && saved.r) { player = { name: saved.name, phone: saved.phone }; showResult({ ...saved.r, already: true }); }
+try {   // la personne rouvre la page : on retrouve son état
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (s && s.first && s.last) { player = s; $("firstInput").value = s.first; $("lastInput").value = s.last; api("/api/status", who()).then(route).catch(() => {}); }
 } catch (e) {}
 </script>
 </body>
