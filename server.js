@@ -13,7 +13,8 @@ app.set("trust proxy", 1);
 
 /* ------------------------------------------------------------------
    RÉGLAGES (variables d'environnement sur Render) — tout est facultatif sauf ADMIN_PASSWORD
-   WIN_PERCENT   chance de gagner en %          (défaut 20)
+   WIN_PERCENT   chance de gagner À CHAQUE ESSAI, en %  (défaut 20)
+   MAX_ATTEMPTS  nombre d'essais par personne (tant qu'elle n'a pas gagné)  (défaut 5)
    MAX_WINS      nombre maximum de lots, 0 = illimité (défaut 0)
    PRIZE_NAME    nom du lot affiché           (défaut « Un cadeau TECNO »)
    BRAND         nom affiché en haut          (défaut TECNO)
@@ -23,7 +24,9 @@ app.set("trust proxy", 1);
    PICKUP_TEXT   consigne pour récupérer le lot
 ------------------------------------------------------------------- */
 const clip = (v, d, n) => String(v || d).slice(0, n);
-const WIN_PERCENT = Math.min(100, Math.max(0, Number.parseFloat(process.env.WIN_PERCENT) || 20));
+const _wp = Number.parseFloat(process.env.WIN_PERCENT);
+const WIN_PERCENT = Number.isFinite(_wp) ? Math.min(100, Math.max(0, _wp)) : 20;
+const MAX_ATTEMPTS = Math.min(20, Math.max(1, Number.parseInt(process.env.MAX_ATTEMPTS, 10) || 5));
 const MAX_WINS = Math.max(0, Number.parseInt(process.env.MAX_WINS, 10) || 0);
 const CONFIG = {
   prize: clip(process.env.PRIZE_NAME, "Un cadeau TECNO", 80),
@@ -49,10 +52,12 @@ const run = (sql, args = []) => db.execute({ sql, args });
 
 async function initDb() {
   await db.executeMultiple(`
-    CREATE TABLE IF NOT EXISTS spins (
+    CREATE TABLE IF NOT EXISTS players (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      phone TEXT NOT NULL UNIQUE,
+      first_name TEXT NOT NULL,
+      last_name TEXT NOT NULL,
+      pkey TEXT NOT NULL UNIQUE,
+      attempts INTEGER NOT NULL DEFAULT 0,
       won INTEGER NOT NULL DEFAULT 0,
       code TEXT UNIQUE,
       status TEXT NOT NULL DEFAULT 'pending',
@@ -74,11 +79,17 @@ function safeEqual(a, b) {
   const ha = crypto.createHash("sha256").update(String(a)).digest(), hb = crypto.createHash("sha256").update(String(b)).digest();
   return crypto.timingSafeEqual(ha, hb);
 }
-function normalizePhone(value) {
-  let v = String(value || "").replace(/[^\d+]/g, "");
-  if (v.startsWith("00")) v = "+" + v.slice(2);
-  if (!v.startsWith("+")) { if (/^241\d{8,9}$/.test(v)) v = "+" + v; else if (/^\d{8,9}$/.test(v)) v = "+241" + v; }
-  return v;
+// Prénom + nom : on accepte les lettres, espaces, tirets et apostrophes
+const NAME_RE = /^[\p{L}][\p{L} '’.-]{0,38}[\p{L}.]$/u;
+const cleanName = v => String(v || "").trim().replace(/\s+/g, " ");
+// Clé unique d'une personne : sans accents, sans majuscules, mots triés (« Jean Mba » = « mba jean »)
+const playerKey = (a, b) => (a + " " + b).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, " ").trim().split(" ").sort().join(" ");
+function readPlayer(body) {
+  const first = cleanName(body.firstName), last = cleanName(body.lastName);
+  if (!NAME_RE.test(first)) return { error: "Entre ton prénom (2 lettres minimum, sans chiffres)." };
+  if (!NAME_RE.test(last)) return { error: "Entre ton nom (2 lettres minimum, sans chiffres)." };
+  return { first, last, key: playerKey(first, last) };
 }
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => "WIN-" + Array.from({ length: 6 }, () => CODE_CHARS[crypto.randomInt(0, CODE_CHARS.length)]).join("");
@@ -92,25 +103,47 @@ function limiter(req, res, next) {
   next();
 }
 
-app.get("/api/info", (req, res) => res.json(CONFIG));
+app.get("/api/info", (req, res) => res.json({ ...CONFIG, maxAttempts: MAX_ATTEMPTS }));
+
+const view = (row, extra = {}) => ({
+  ok: true, won: !!row.won, code: row.code || null, attempts: row.attempts, max: MAX_ATTEMPTS,
+  left: row.won ? 0 : Math.max(0, MAX_ATTEMPTS - row.attempts), prize: CONFIG.prize, ...extra
+});
+const findPlayer = key => one("SELECT id,attempts,won,code FROM players WHERE pkey=?", [key]);
+
+// État d'une personne (sans consommer d'essai) : utilisé à l'ouverture de la page
+app.post("/api/status", limiter, wrap(async (req, res) => {
+  const p = readPlayer(req.body);
+  if (p.error) return res.status(400).json({ error: p.error });
+  const row = await findPlayer(p.key);
+  res.json(view(row || { attempts: 0, won: 0, code: null }, { exists: !!row }));
+}));
 
 app.post("/api/spin", limiter, wrap(async (req, res) => {
-  const name = String(req.body.name || "").trim().replace(/\s+/g, " ");
-  const phone = normalizePhone(req.body.phone);
-  if (name.length < 2 || name.length > 60) return res.status(400).json({ error: "Entrez votre nom (2 à 60 caractères)." });
-  if (!/^\+[0-9]{8,15}$/.test(phone)) return res.status(400).json({ error: "Numéro invalide. Exemple : 07 00 00 00." });
-  const previous = () => one("SELECT won,code,status,created_at FROM spins WHERE phone=?", [phone]);
-  const answer = (row, already) => res.json({ ok: true, already, won: !!row.won, code: row.code || null, date: row.created_at, prize: CONFIG.prize });
-
-  const before = await previous();
-  if (before) return answer(before, true);
-  let won = crypto.randomInt(0, 1000000) < WIN_PERCENT * 10000;
-  if (won && MAX_WINS > 0 && (await one("SELECT COUNT(*) AS n FROM spins WHERE won=1")).n >= MAX_WINS) won = false;
-  for (let i = 0; i < 6; i++) {
-    try { await run("INSERT INTO spins (name,phone,won,code) VALUES (?,?,?,?)", [name, phone, won ? 1 : 0, won ? newCode() : null]); break; }
-    catch (e) { const again = await previous(); if (again) return answer(again, true); if (i === 5) throw e; }
+  const p = readPlayer(req.body);
+  if (p.error) return res.status(400).json({ error: p.error });
+  let row = await findPlayer(p.key);
+  if (!row) {
+    try { await run("INSERT INTO players (first_name,last_name,pkey) VALUES (?,?,?)", [p.first, p.last, p.key]); } catch (e) { /* créé en parallèle */ }
+    row = await findPlayer(p.key);
   }
-  answer(await previous(), false);
+  if (row.won) return res.json(view(row, { refused: "won" }));
+  if (row.attempts >= MAX_ATTEMPTS) return res.json(view(row, { refused: "exhausted" }));
+
+  let won = crypto.randomInt(0, 1000000) < WIN_PERCENT * 10000;
+  if (won && MAX_WINS > 0 && (await one("SELECT COUNT(*) AS n FROM players WHERE won=1")).n >= MAX_WINS) won = false;
+
+  // Mise à jour conditionnelle : même avec deux clics simultanés, jamais plus de MAX_ATTEMPTS essais
+  for (let i = 0; i < 6; i++) {
+    try {
+      const r = await run("UPDATE players SET attempts=attempts+1, won=?, code=? WHERE id=? AND won=0 AND attempts<?",
+        [won ? 1 : 0, won ? newCode() : null, row.id, MAX_ATTEMPTS]);
+      if (!r.rowsAffected) { const now = await findPlayer(p.key); return res.json(view(now, { refused: now.won ? "won" : "exhausted" })); }
+      break;
+    } catch (e) { if (i === 5) throw e; }   // code déjà pris : on retente avec un autre
+  }
+  const after = await findPlayer(p.key);
+  res.json(view(after, { spun: true, justWon: !!after.won }));
 }));
 
 /* ---------------- Administration ---------------- */
@@ -119,29 +152,32 @@ app.post("/admin/login", (req, res) => {
   if (!expected || !safeEqual(req.body.password || "", expected)) return res.status(401).json({ error: "Mot de passe incorrect." });
   req.session.isAdmin = true; res.json({ ok: true });
 });
-app.get("/api/admin/spins", requireAdmin, wrap(async (req, res) => {
-  const rows = await all("SELECT id,name,phone,won,code,status,created_at FROM spins ORDER BY id DESC LIMIT 2000");
-  const t = await one("SELECT COUNT(*) AS total, COALESCE(SUM(won),0) AS wins, COALESCE(SUM(CASE WHEN won=1 AND status='collected' THEN 1 ELSE 0 END),0) AS collected FROM spins");
-  res.json({ rows, total: t.total, wins: Number(t.wins), collected: Number(t.collected), percent: WIN_PERCENT, maxWins: MAX_WINS, prize: CONFIG.prize });
+app.get("/api/admin/players", requireAdmin, wrap(async (req, res) => {
+  const rows = await all("SELECT id,first_name,last_name,attempts,won,code,status,created_at FROM players ORDER BY id DESC LIMIT 2000");
+  const t = await one(`SELECT COUNT(*) AS total, COALESCE(SUM(won),0) AS wins, COALESCE(SUM(attempts),0) AS spins,
+    COALESCE(SUM(CASE WHEN won=1 AND status='collected' THEN 1 ELSE 0 END),0) AS collected FROM players`);
+  res.json({ rows, total: t.total, wins: Number(t.wins), spins: Number(t.spins), collected: Number(t.collected),
+    percent: WIN_PERCENT, maxAttempts: MAX_ATTEMPTS, maxWins: MAX_WINS, prize: CONFIG.prize });
 }));
 app.post("/api/admin/status", requireAdmin, wrap(async (req, res) => {
   const status = req.body.status === "collected" ? "collected" : "pending";
-  const r = await run("UPDATE spins SET status=? WHERE code=? AND won=1", [status, String(req.body.code || "")]);
+  const r = await run("UPDATE players SET status=? WHERE code=? AND won=1", [status, String(req.body.code || "")]);
   res.json({ ok: r.rowsAffected > 0 });
 }));
-app.delete("/api/admin/spins/:id", requireAdmin, wrap(async (req, res) => {
+// Supprimer une ligne remet la personne à zéro (elle retrouve ses essais)
+app.delete("/api/admin/players/:id", requireAdmin, wrap(async (req, res) => {
   const id = Number.parseInt(req.params.id, 10);
   if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Ligne invalide." });
-  res.json({ ok: (await run("DELETE FROM spins WHERE id=?", [id])).rowsAffected > 0 });
+  res.json({ ok: (await run("DELETE FROM players WHERE id=?", [id])).rowsAffected > 0 });
 }));
 app.get("/api/admin/export.csv", requireAdmin, wrap(async (req, res) => {
-  const rows = await all("SELECT name,phone,won,code,status,created_at FROM spins ORDER BY id DESC");
+  const rows = await all("SELECT first_name,last_name,attempts,won,code,status,created_at FROM players ORDER BY id DESC");
   const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const text = v => { const x = String(v ?? ""); return q(/^[=+\-@]/.test(x) ? "'" + x : x); };
-  const csv = ["Nom,WhatsApp,Gagné,Code,Statut,Date", ...rows.map(r => [text(r.name), q(r.phone), q(r.won ? "Oui" : "Non"), q(r.code), q(r.status === "collected" ? "Remis" : (r.won ? "À remettre" : "")), q(r.created_at)].join(","))].join("\n");
+  const csv = ["Prénom,Nom,Essais,Gagné,Code,Statut,Date", ...rows.map(r => [text(r.first_name), text(r.last_name), q(r.attempts), q(r.won ? "Oui" : "Non"), q(r.code), q(r.status === "collected" ? "Remis" : (r.won ? "À remettre" : "")), q(r.created_at)].join(","))].join("\n");
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", 'attachment; filename="roue-cadeaux.csv"');
-  res.send("﻿" + csv);
+  res.send("\ufeff" + csv);
 }));
 
 app.use((err, req, res, next) => {
