@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administration — Roue des cadeaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#00a9e8; --yellow:#ffd54a; --red:#d4202f; --green:#0f8a52; --line:rgba(255,255,255,.12); --muted:#9db5aa; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; min-height:100vh; color:#f4f9ff; background:radial-gradient(ellipse 80% 40% at 50% -5%,#15523b 0%,transparent 60%),linear-gradient(160deg,#08171b,#050d0b); font:15px/1.5 Inter,system-ui,Arial,sans-serif; }
+  main { width:min(1100px,100% - 32px); margin:0 auto; padding:28px 0 60px; }
+  h1 { margin:0 0 18px; font:900 44px/1 "Barlow Condensed",Impact,sans-serif; letter-spacing:1px; }
+  h1 em { color:var(--yellow); font-style:normal; }
+  h2 { margin:0 0 4px; font:800 26px "Barlow Condensed",sans-serif; }
+  .panel { padding:22px; border:1px solid var(--line); border-radius:16px; background:rgba(12,32,24,.85); }
+  input, select { min-height:44px; padding:10px 13px; color:#fff; background:#07140f; border:1px solid rgba(255,255,255,.2); border-radius:10px; font:inherit; max-width:100%; }
+  input:focus, select:focus { outline:2px solid var(--blue); }
+  input[type=checkbox] { min-height:0; width:20px; height:20px; accent-color:var(--green); }
+  button, .btn { display:inline-block; min-height:44px; padding:10px 18px; border:0; border-radius:10px; color:#04121d; background:var(--blue); font:700 14px Inter,sans-serif; text-decoration:none; cursor:pointer; }
+  .btn-red { background:var(--red); color:#fff; }
+  .btn-ghost { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.3); }
+  .btn-sm { min-height:36px; padding:6px 12px; font-size:13px; }
+  #login { display:grid; gap:12px; max-width:360px; }
+  #error { color:#ff9b9b; min-height:20px; margin:0; }
+  .tabs { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .tab { background:transparent; color:#fff; border:1px solid var(--line); }
+  .tab.on { background:var(--yellow); color:#3a0a0f; border-color:var(--yellow); }
+  .stats { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+  .stat { flex:1 1 150px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.04); }
+  .stat b { display:block; color:var(--yellow); font:800 32px/1.1 "Barlow Condensed",sans-serif; }
+  .stat span { color:var(--muted); font-size:13px; }
+  .tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .tools input { flex:1 1 240px; }
+  .scroll { overflow:auto; border:1px solid var(--line); border-radius:12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; min-width:720px; }
+  th, td { padding:11px 13px; text-align:left; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:1px; background:rgba(255,255,255,.05); position:sticky; top:0; }
+  code { color:var(--yellow); }
+  .muted { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; padding:16px; margin-bottom:18px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.04); }
+  .form label { display:grid; gap:6px; font-size:13px; font-weight:700; color:#d4e2ec; }
+  .form .wide { grid-column:1/-1; }
+  .form .check { display:flex; align-items:center; gap:10px; }
+  .form .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:800; }
+  .on-b { background:rgba(15,138,82,.25); color:#6ee7a8; }
+  .off-b { background:rgba(255,255,255,.1); color:#b8c7c0; }
+  .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
+  #msg, #sMsg { min-height:20px; margin:10px 0 0; color:#6ee7a8; font-weight:600; }
+  #sMsg.err { color:#ff9b9b; }
+  tr.off td { opacity:.55; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ADMIN <em>ROUE</em></h1>
+  <section class="panel">
+    <form id="login">
+      <p>Accès réservé à l'administration.</p>
+      <input id="password" type="password" placeholder="Mot de passe administrateur" autocomplete="current-password">
+      <button type="submit">SE CONNECTER</button>
+      <p id="error"></p>
+    </form>
+    <div id="dashboard" hidden>
+      <p class="muted">Le client scanne le QR code, entre son nom et son numéro, et tourne la roue une seule fois. S'il gagne, un <b>code cadeau</b> s'affiche : remettez le lot puis cochez « Remis ».</p>
+      <div class="stats" id="bStats"></div>
+      <div class="form" style="display:block">
+        <p class="muted" style="margin:0 0 10px">QR code à afficher :</p>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+          <div id="qrBox" style="background:#fff;padding:12px;border-radius:12px;min-width:150px;min-height:150px"></div>
+          <div style="flex:1 1 240px">
+            <p style="margin:0 0 12px;word-break:break-all"><code id="qrLink"></code></p>
+            <div class="row-actions">
+              <button type="button" class="btn-sm" id="qrPrint">🖨️ Imprimer l'affiche</button>
+              <button type="button" class="btn-sm btn-ghost" id="qrCopy">Copier le lien</button>
+              <a class="btn btn-sm btn-ghost" id="qrOpen" target="_blank" rel="noopener">Ouvrir la page</a>
+            </div>
+            <p id="qrMsg" style="min-height:20px;margin:8px 0 0;color:#6ee7a8"></p>
+          </div>
+        </div>
+      </div>
+      <div class="tools">
+        <input id="bSearch" type="search" placeholder="Rechercher un code, un nom ou un numéro…">
+        <label style="display:flex;align-items:center;gap:8px"><input id="bOnlyWins" type="checkbox" style="flex:none"> Gagnants seulement</label>
+        <a class="btn" href="/api/admin/export.csv">EXPORTER CSV / EXCEL</a>
+      </div>
+      <div class="scroll"><table id="bRows"></table></div>
+      <p id="bMsg"></p>
+    </div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+let rows = [];
+async function req(url, opts = {}) {
+  const r = await fetch(url, { credentials: "same-origin", ...opts, headers: { "Content-Type": "application/json" } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(d.error || "Erreur");
+  return d;
+}
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await req("/admin/login", { method: "POST", body: JSON.stringify({ password: $("password").value }) }); load(); }
+  catch (err) { $("error").textContent = err.message; }
+});
+const url = () => location.origin + "/";
+function drawQr() {
+  $("qrLink").textContent = url(); $("qrOpen").href = url(); $("qrBox").innerHTML = "";
+  if (window.QRCode) new QRCode($("qrBox"), { text: url(), width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+  else $("qrBox").innerHTML = '<span style="color:#333;font-size:13px">QR indisponible (pas d\'internet ?). Utilisez le lien.</span>';
+}
+function draw() {
+  const q = $("bSearch").value.trim().toLowerCase(), only = $("bOnlyWins").checked;
+  const list = rows.filter(x => (!only || x.won) && (!q || [x.name, x.phone, x.code].some(v => String(v ?? "").toLowerCase().includes(q))));
+  $("bRows").innerHTML = "<tr><th>Date</th><th>Client</th><th>WhatsApp</th><th>Résultat</th><th>Code</th><th>Lot remis</th><th></th></tr>" +
+    (list.length ? list.map(x => `<tr><td>${esc(x.created_at)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td>
+      <td><span class="badge ${x.won ? "on-b" : "off-b"}">${x.won ? "GAGNÉ" : "Perdu"}</span></td><td><code>${esc(x.code || "")}</code></td>
+      <td>${x.won ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-code="${esc(x.code)}"${x.status === "collected" ? " checked" : ""} style="flex:none"> Remis</label>` : "—"}</td>
+      <td><button class="btn-sm btn-red" data-del="${x.id}" type="button" title="Supprime la ligne : le client pourra rejouer">Suppr.</button></td></tr>`).join("")
+    : `<tr><td colspan="7" style="text-align:center;color:#9db5aa;padding:22px">Aucun tour pour le moment.</td></tr>`);
+}
+async function load() {
+  try {
+    const d = await req("/api/admin/spins"); rows = d.rows;
+    $("login").hidden = true; $("dashboard").hidden = false;
+    const rate = d.total ? Math.round(d.wins / d.total * 1000) / 10 : 0;
+    $("bStats").innerHTML = `<div class="stat"><b>${d.total}</b><span>Tours joués</span></div>` +
+      `<div class="stat"><b>${d.wins}</b><span>Gagnants (${rate} %, objectif ${d.percent} %)</span></div>` +
+      `<div class="stat"><b>${d.collected}</b><span>Lots remis</span></div>` +
+      `<div class="stat"><b>${d.wins - d.collected}</b><span>Lots à remettre</span></div>` +
+      (d.maxWins ? `<div class="stat"><b>${Math.max(0, d.maxWins - d.wins)}</b><span>Lots restants (stock ${d.maxWins})</span></div>` : "");
+    drawQr(); draw();
+  } catch (err) { $("error").textContent = err.message; }
+}
+$("bSearch").addEventListener("input", draw);
+$("bOnlyWins").addEventListener("change", draw);
+$("qrCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(url()); $("qrMsg").textContent = "Lien copié ✔"; } catch (e) { $("qrMsg").textContent = "Copiez le lien à la main."; } });
+$("qrPrint").addEventListener("click", () => {
+  const c = $("qrBox").querySelector("canvas"), i = $("qrBox").querySelector("img"), src = c ? c.toDataURL("image/png") : (i ? i.src : "");
+  if (!src) return void ($("qrMsg").textContent = "QR indisponible : vérifiez votre connexion internet.");
+  const w = window.open("", "_blank"); if (!w) return void ($("qrMsg").textContent = "Autorisez l'ouverture de fenêtres pour imprimer.");
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Affiche</title><style>@page{margin:12mm}body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#06231a}.box{border:10px solid #c8102e;border-radius:28px;padding:30px;margin:10px}h1{font-size:64px;margin:6px 0;color:#c8102e}img{width:380px;height:380px}p{font-size:26px;margin:10px 0}</style><div class="box"><div style="font-size:54px">🎄 🎁 🎄</div><h1>TOURNE LA ROUE !</h1><img src="${src}" alt="QR code"><p><b>1.</b> Scanne le QR code</p><p><b>2.</b> Entre ton nom et ton numéro WhatsApp</p><p><b>3.</b> Tourne la roue : GAGNÉ = cadeau !</p><p style="font-size:18px">1 tour par personne.</p></div><script>onload=()=>setTimeout(()=>print(),300)<\/script>`);
+  w.document.close();
+});
+$("bRows").addEventListener("change", async e => {
+  const cb = e.target.closest("input[data-code]"); if (!cb) return;
+  try { await req("/api/admin/status", { method: "POST", body: JSON.stringify({ code: cb.dataset.code, status: cb.checked ? "collected" : "pending" }) }); $("bMsg").textContent = "Statut mis à jour ✔"; load(); }
+  catch (err) { $("bMsg").textContent = err.message; cb.checked = !cb.checked; }
+});
+$("bRows").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-del]"); if (!b) return;
+  if (!confirm("Supprimer cette ligne ?\nLe client pourra alors rejouer (à utiliser seulement en cas d'erreur de saisie).")) return;
+  try { await req("/api/admin/spins/" + b.dataset.del, { method: "DELETE" }); await load(); $("bMsg").textContent = "Ligne supprimée ✔"; }
+  catch (err) { $("bMsg").textContent = err.message; }
+});
+load();
+</script>
+</body>
+</html>
