@@ -67,7 +67,7 @@
       <p id="error"></p>
     </form>
     <div id="dashboard" hidden>
-      <p class="muted">Le client scanne le QR code, entre son nom et son numéro, et tourne la roue une seule fois. S'il gagne, un <b>code cadeau</b> s'affiche : remettez le lot puis cochez « Remis ».</p>
+      <p class="muted">Le client scanne le QR code, entre son <b>prénom et son nom</b> et peut tourner la roue plusieurs fois tant qu'il n'a pas gagné. S'il gagne, un <b>code cadeau</b> s'affiche : remettez le lot puis cochez « Remis ».</p>
       <div class="stats" id="bStats"></div>
       <div class="form" style="display:block">
         <p class="muted" style="margin:0 0 10px">QR code à afficher :</p>
@@ -85,7 +85,7 @@
         </div>
       </div>
       <div class="tools">
-        <input id="bSearch" type="search" placeholder="Rechercher un code, un nom ou un numéro…">
+        <input id="bSearch" type="search" placeholder="Rechercher un code, un prénom ou un nom…">
         <label style="display:flex;align-items:center;gap:8px"><input id="bOnlyWins" type="checkbox" style="flex:none"> Gagnants seulement</label>
         <a class="btn" href="/api/admin/export.csv">EXPORTER CSV / EXCEL</a>
       </div>
@@ -98,7 +98,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-let rows = [];
+let rows = [], maxA = 5;
 async function req(url, opts = {}) {
   const r = await fetch(url, { credentials: "same-origin", ...opts, headers: { "Content-Type": "application/json" } });
   const d = await r.json().catch(() => ({}));
@@ -118,21 +118,22 @@ function drawQr() {
 }
 function draw() {
   const q = $("bSearch").value.trim().toLowerCase(), only = $("bOnlyWins").checked;
-  const list = rows.filter(x => (!only || x.won) && (!q || [x.name, x.phone, x.code].some(v => String(v ?? "").toLowerCase().includes(q))));
-  $("bRows").innerHTML = "<tr><th>Date</th><th>Client</th><th>WhatsApp</th><th>Résultat</th><th>Code</th><th>Lot remis</th><th></th></tr>" +
-    (list.length ? list.map(x => `<tr><td>${esc(x.created_at)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td>
+  const list = rows.filter(x => (!only || x.won) && (!q || [x.first_name, x.last_name, x.code].some(v => String(v ?? "").toLowerCase().includes(q))));
+  $("bRows").innerHTML = "<tr><th>Date</th><th>Prénom</th><th>Nom</th><th>Essais</th><th>Résultat</th><th>Code</th><th>Lot remis</th><th></th></tr>" +
+    (list.length ? list.map(x => `<tr><td>${esc(x.created_at)}</td><td>${esc(x.first_name)}</td><td>${esc(x.last_name)}</td><td>${x.attempts}/${maxA}</td>
       <td><span class="badge ${x.won ? "on-b" : "off-b"}">${x.won ? "GAGNÉ" : "Perdu"}</span></td><td><code>${esc(x.code || "")}</code></td>
       <td>${x.won ? `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-code="${esc(x.code)}"${x.status === "collected" ? " checked" : ""} style="flex:none"> Remis</label>` : "—"}</td>
-      <td><button class="btn-sm btn-red" data-del="${x.id}" type="button" title="Supprime la ligne : le client pourra rejouer">Suppr.</button></td></tr>`).join("")
-    : `<tr><td colspan="7" style="text-align:center;color:#9db5aa;padding:22px">Aucun tour pour le moment.</td></tr>`);
+      <td><button class="btn-sm btn-red" data-del="${x.id}" type="button" title="Supprime la ligne : la personne retrouve tous ses essais">Suppr.</button></td></tr>`).join("")
+    : `<tr><td colspan="8" style="text-align:center;color:#9db5aa;padding:22px">Aucun tour pour le moment.</td></tr>`);
 }
 async function load() {
   try {
-    const d = await req("/api/admin/spins"); rows = d.rows;
+    const d = await req("/api/admin/players"); rows = d.rows; maxA = d.maxAttempts;
     $("login").hidden = true; $("dashboard").hidden = false;
     const rate = d.total ? Math.round(d.wins / d.total * 1000) / 10 : 0;
-    $("bStats").innerHTML = `<div class="stat"><b>${d.total}</b><span>Tours joués</span></div>` +
-      `<div class="stat"><b>${d.wins}</b><span>Gagnants (${rate} %, objectif ${d.percent} %)</span></div>` +
+    $("bStats").innerHTML = `<div class="stat"><b>${d.total}</b><span>Participants</span></div>` +
+      `<div class="stat"><b>${d.spins}</b><span>Tours de roue joués</span></div>` +
+      `<div class="stat"><b>${d.wins}</b><span>Gagnants (${rate} % des participants ; ${d.percent} % par essai, ${d.maxAttempts} essais max)</span></div>` +
       `<div class="stat"><b>${d.collected}</b><span>Lots remis</span></div>` +
       `<div class="stat"><b>${d.wins - d.collected}</b><span>Lots à remettre</span></div>` +
       (d.maxWins ? `<div class="stat"><b>${Math.max(0, d.maxWins - d.wins)}</b><span>Lots restants (stock ${d.maxWins})</span></div>` : "");
@@ -146,7 +147,7 @@ $("qrPrint").addEventListener("click", () => {
   const c = $("qrBox").querySelector("canvas"), i = $("qrBox").querySelector("img"), src = c ? c.toDataURL("image/png") : (i ? i.src : "");
   if (!src) return void ($("qrMsg").textContent = "QR indisponible : vérifiez votre connexion internet.");
   const w = window.open("", "_blank"); if (!w) return void ($("qrMsg").textContent = "Autorisez l'ouverture de fenêtres pour imprimer.");
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>Affiche</title><style>@page{margin:12mm}body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#06231a}.box{border:10px solid #c8102e;border-radius:28px;padding:30px;margin:10px}h1{font-size:64px;margin:6px 0;color:#c8102e}img{width:380px;height:380px}p{font-size:26px;margin:10px 0}</style><div class="box"><div style="font-size:54px">🎄 🎁 🎄</div><h1>TOURNE LA ROUE !</h1><img src="${src}" alt="QR code"><p><b>1.</b> Scanne le QR code</p><p><b>2.</b> Entre ton nom et ton numéro WhatsApp</p><p><b>3.</b> Tourne la roue : GAGNÉ = cadeau !</p><p style="font-size:18px">1 tour par personne.</p></div><script>onload=()=>setTimeout(()=>print(),300)<\/script>`);
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Affiche</title><style>@page{margin:12mm}body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#06231a}.box{border:10px solid #c8102e;border-radius:28px;padding:30px;margin:10px}h1{font-size:64px;margin:6px 0;color:#c8102e}img{width:380px;height:380px}p{font-size:26px;margin:10px 0}</style><div class="box"><div style="font-size:54px">🎄 🎁 🎄</div><h1>TOURNE LA ROUE !</h1><img src="${src}" alt="QR code"><p><b>1.</b> Scanne le QR code</p><p><b>2.</b> Entre ton prénom et ton nom</p><p><b>3.</b> Tourne la roue : GAGNÉ = cadeau !</p><p style="font-size:18px">Plusieurs essais pour gagner.</p></div><script>onload=()=>setTimeout(()=>print(),300)<\/script>`);
   w.document.close();
 });
 $("bRows").addEventListener("change", async e => {
@@ -156,8 +157,8 @@ $("bRows").addEventListener("change", async e => {
 });
 $("bRows").addEventListener("click", async e => {
   const b = e.target.closest("button[data-del]"); if (!b) return;
-  if (!confirm("Supprimer cette ligne ?\nLe client pourra alors rejouer (à utiliser seulement en cas d'erreur de saisie).")) return;
-  try { await req("/api/admin/spins/" + b.dataset.del, { method: "DELETE" }); await load(); $("bMsg").textContent = "Ligne supprimée ✔"; }
+  if (!confirm("Supprimer cette ligne ?\nLa personne retrouvera tous ses essais (à utiliser seulement en cas d'erreur ou pour supprimer un test).")) return;
+  try { await req("/api/admin/players/" + b.dataset.del, { method: "DELETE" }); await load(); $("bMsg").textContent = "Ligne supprimée ✔"; }
   catch (err) { $("bMsg").textContent = err.message; }
 });
 load();
