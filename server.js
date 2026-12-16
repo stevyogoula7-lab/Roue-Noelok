@@ -13,7 +13,7 @@ app.set("trust proxy", 1);
 
 /* ------------------------------------------------------------------
    RÉGLAGES (variables d'environnement sur Render) — tout est facultatif sauf ADMIN_PASSWORD
-   WIN_PERCENT   chance de gagner À CHAQUE ESSAI, en %  (défaut 20)
+   WIN_PERCENT   chance de gagner POUR UNE PERSONNE (sur l'ensemble de ses essais), en %  (défaut 5)
    MAX_ATTEMPTS  nombre d'essais par personne (tant qu'elle n'a pas gagné)  (défaut 5)
    MAX_WINS      nombre maximum de lots, 0 = illimité (défaut 0)
    PRIZE_NAME    nom du lot affiché           (défaut « Un cadeau TECNO »)
@@ -25,8 +25,11 @@ app.set("trust proxy", 1);
 ------------------------------------------------------------------- */
 const clip = (v, d, n) => String(v || d).slice(0, n);
 const _wp = Number.parseFloat(process.env.WIN_PERCENT);
-const WIN_PERCENT = Number.isFinite(_wp) ? Math.min(100, Math.max(0, _wp)) : 20;
+const WIN_PERCENT = Number.isFinite(_wp) ? Math.min(100, Math.max(0, _wp)) : 5;
 const MAX_ATTEMPTS = Math.min(20, Math.max(1, Number.parseInt(process.env.MAX_ATTEMPTS, 10) || 5));
+// Chance par essai calculée pour que la chance TOTALE d'une personne (sur tous ses essais) soit WIN_PERCENT.
+// Exemple : 5 % au total avec 5 essais -> environ 1 % par essai.
+const PER_SPIN = WIN_PERCENT >= 100 ? 1 : 1 - Math.pow(1 - WIN_PERCENT / 100, 1 / MAX_ATTEMPTS);
 const MAX_WINS = Math.max(0, Number.parseInt(process.env.MAX_WINS, 10) || 0);
 const CONFIG = {
   prize: clip(process.env.PRIZE_NAME, "Un cadeau TECNO", 80),
@@ -130,7 +133,7 @@ app.post("/api/spin", limiter, wrap(async (req, res) => {
   if (row.won) return res.json(view(row, { refused: "won" }));
   if (row.attempts >= MAX_ATTEMPTS) return res.json(view(row, { refused: "exhausted" }));
 
-  let won = crypto.randomInt(0, 1000000) < WIN_PERCENT * 10000;
+  let won = crypto.randomInt(0, 1000000000) < PER_SPIN * 1000000000;
   if (won && MAX_WINS > 0 && (await one("SELECT COUNT(*) AS n FROM players WHERE won=1")).n >= MAX_WINS) won = false;
 
   // Mise à jour conditionnelle : même avec deux clics simultanés, jamais plus de MAX_ATTEMPTS essais
